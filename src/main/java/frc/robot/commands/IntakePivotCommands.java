@@ -15,7 +15,7 @@ public class IntakePivotCommands {
    */
   public static Command home(IntakePivot pivot) {
     return Commands.run(() -> pivot.setRawDutyCycle(IntakeConstants.pivotHomingDutyCycle), pivot)
-        .until(() -> pivot.getCurrentAmps() > IntakeConstants.pivotHomingCurrentThreshold)
+        .until(() -> pivot.getCurrentAmps() > IntakeConstants.currentLimitAmps)
         .withTimeout(IntakeConstants.pivotHomingTimeoutSeconds)
         .finallyDo(
             (interrupted) -> {
