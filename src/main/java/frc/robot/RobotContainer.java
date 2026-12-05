@@ -260,7 +260,6 @@ public class RobotContainer {
     op.b().whileTrue(ShootingCommands.aimNear(shooter, hood));
     // Op A toggles idle: off = stopped, on = 750 RPM default resumes
     op.a().toggleOnTrue(ShooterCommands.stopShooter(shooter));
-    driver.a().toggleOnTrue(ShooterCommands.stopShooter(shooter));
 
     driver.button(7).onTrue(IntakePivotCommands.home(intakePivot));
     // Command cmd = new Wait().then()
