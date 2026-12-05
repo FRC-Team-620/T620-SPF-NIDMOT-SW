@@ -262,6 +262,7 @@ public class RobotContainer {
     op.a().toggleOnTrue(ShooterCommands.stopShooter(shooter));
 
     driver.button(7).onTrue(IntakePivotCommands.home(intakePivot));
+    driver.button(8).toggleOnTrue(ShooterCommands.stopShooter(shooter));
     // Command cmd = new Wait().then()
     // Fire: stow the intake (slowly, to avoid jolting loaded cargo), then once the shooter is at
     // its aimed velocity, feed cargo through the indexer and intake roller. Hold an aim button
