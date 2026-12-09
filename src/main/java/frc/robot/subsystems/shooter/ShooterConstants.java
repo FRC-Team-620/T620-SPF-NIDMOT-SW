@@ -94,5 +94,10 @@ public class ShooterConstants {
       public static final double hoodPosition = -1.25;
       public static final double rpm = 2000.0;
     }
+
+    public static final class safeVersion {
+      public static final double hoodPosition = -4.0;
+      public static final double rpm = 1500.0;
+    }
   }
 }

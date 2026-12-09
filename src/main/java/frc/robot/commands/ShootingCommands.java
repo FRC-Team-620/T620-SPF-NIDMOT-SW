@@ -32,7 +32,11 @@ public class ShootingCommands {
 
   /** Spins the shooter and sets the hood for a far shot while held; restows the hood on release. */
   public static Command aimFar(Shooter shooter, Hood hood) {
-    return aim(shooter, hood, ShooterConstants.shooterFarRPM, ShooterConstants.hoodFarPosition);
+    return aim(
+        shooter,
+        hood,
+        ShooterConstants.TestedPoints.safeVersion.rpm,
+        ShooterConstants.TestedPoints.safeVersion.hoodPosition);
   }
 
   public static Command aimFerry(Shooter shooter, Hood hood) {

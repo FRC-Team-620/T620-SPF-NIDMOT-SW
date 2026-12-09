@@ -35,7 +35,6 @@ import frc.robot.commands.DriveCommands;
 import frc.robot.commands.HoodCommands;
 import frc.robot.commands.IntakeCommands;
 import frc.robot.commands.IntakePivotCommands;
-import frc.robot.commands.ShooterCommands;
 import frc.robot.commands.ShootingCommands;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
@@ -246,23 +245,15 @@ public class RobotContainer {
         "Test/Hood/AdjustDown",
         HoodCommands.adjustPosition(hood, -ShooterConstants.hoodAdjustDelta));
 
-    // Idle shooter at 750 RPM by default; auto sequence controls spinup during autonomous
-    shooter.setDefaultCommand(
-        ShooterCommands.runAtVelocity(shooter, ShooterConstants.shooterIdleRPM));
-
     hood.setDefaultCommand(HoodCommands.stow(hood));
 
     // Aim: spin the shooter and set the hood for a far/near shot while held; releasing drops the
     // shooter back to idle and restows the hood
     driver.y().whileTrue(ShootingCommands.aimFar(shooter, hood));
     op.x().whileTrue(ShootingCommands.aimFar(shooter, hood));
-    driver.leftBumper().whileTrue(ShootingCommands.aimNear(shooter, hood));
-    op.b().whileTrue(ShootingCommands.aimNear(shooter, hood));
-    // Op A toggles idle: off = stopped, on = 750 RPM default resumes
-    op.a().toggleOnTrue(ShooterCommands.stopShooter(shooter));
+    driver.button(8).whileTrue(HoodCommands.extend(hood));
 
     driver.button(7).onTrue(IntakePivotCommands.home(intakePivot));
-    driver.button(8).toggleOnTrue(ShooterCommands.stopShooter(shooter));
     // Command cmd = new Wait().then()
     // Fire: stow the intake (slowly, to avoid jolting loaded cargo), then once the shooter is at
     // its aimed velocity, feed cargo through the indexer and intake roller. Hold an aim button
@@ -272,39 +263,12 @@ public class RobotContainer {
         .whileTrue(ShootingCommands.fire(shooter, indexer, intakePivot, intakeRoller));
     op.rightBumper().whileTrue(ShootingCommands.fire(shooter, indexer, intakePivot, intakeRoller));
 
-    driver
-        .rightBumper()
-        .whileTrue(
-            DriveCommands.joystickDriveAtAngle(
-                drive,
-                () -> -driver.getLeftY(),
-                () -> -driver.getLeftX(),
-                () ->
-                    Rotation2d.fromDegrees(
-                        DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red
-                            ? 0.0
-                            : 180.0)));
-    op.rightBumper()
-        .whileTrue(
-            DriveCommands.joystickDriveAtAngle(
-                drive,
-                () -> -driver.getLeftY(),
-                () -> -driver.getLeftX(),
-                () ->
-                    Rotation2d.fromDegrees(
-                        DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red
-                            ? 0.0
-                            : 180.0)));
-
     // Indexer tuning via SmartDashboard ("Indexer/Enable", "Indexer/DutyCycle")
     // indexer.setDefaultCommand(IndexerCommands.indexerTuning(indexer));
 
     // Intake pivot position control: stow on D-pad down, extend on D-pad up
     driver.povDown().onTrue(IntakePivotCommands.stow(intakePivot));
     driver.povUp().onTrue(IntakePivotCommands.extend(intakePivot));
-
-    // op.rightBumper().onTrue(IntakePivotCommands.stow(intakePivot));
-    // op.leftBumper().onTrue(IntakePivotCommands.extend(intakePivot));
 
     // Hood position control: stow on L3, extend on R3
     driver.leftStick().onTrue(HoodCommands.stow(hood));
@@ -326,7 +290,7 @@ public class RobotContainer {
                         * intakeSpeedModifier),
             intakeRoller));
 
-    double indexerSpeedModifier = .7; // TO-DO: TUNE ME
+    double indexerSpeedModifier = .4; // TO-DO: TUNE ME
     driver
         .rightTrigger()
         .whileTrue(IntakeCommands.intake(intakeRoller, intakePivot, intakeSpeedModifier));
@@ -337,7 +301,7 @@ public class RobotContainer {
                 intakeRoller, intakePivot, indexer, intakeSpeedModifier, indexerSpeedModifier));
 
     // Default command, normal field-relative drive
-    double intakingDriveSpeedScale = 0.7;
+    double intakingDriveSpeedScale = 0.5;
     drive.setDefaultCommand(
         DriveCommands.joystickDrive(
             drive,
@@ -347,31 +311,7 @@ public class RobotContainer {
             () ->
                 driver.getRightTriggerAxis() > 0.1 || driver.getLeftTriggerAxis() > 0.1
                     ? intakingDriveSpeedScale
-                    : 1.0));
-
-    // Lock to 0° when A button is held
-
-    driver
-        .a()
-        .whileTrue(
-            DriveCommands.joystickDriveAtAngle(
-                drive,
-                () -> -driver.getLeftY(),
-                () -> -driver.getLeftX(),
-                () ->
-                    Rotation2d.fromDegrees(
-                        DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red
-                            ? 180.0
-                            : 0.0)));
-
-    driver
-        .a()
-        .whileTrue(
-            Commands.parallel(
-                ShootingCommands.aimFerry(shooter, hood),
-                Commands.sequence(
-                    Commands.waitSeconds(1.25),
-                    ShootingCommands.yeet(shooter, indexer, intakePivot, intakeRoller))));
+                    : 0.5));
 
     // Switch to X pattern when X button is pressed
     driver.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
